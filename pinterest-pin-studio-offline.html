@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinterest Pin Studio — Offline</title>
+<style>
+  :root {
+    --bg:#12100e; --panel:#1c1917; --panel-2:#24201d; --ink:#f4efe9;
+    --muted:#a8a099; --line:#332e2a; --red:#d1414c; --red-soft:#e46a72;
+    --gold:#e0a955; --pin:#e60023; --radius:14px;
+    --fd:"Georgia","Times New Roman",serif;
+    --fb:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 80% -10%,#2a2420 0%,var(--bg) 55%);
+    color:var(--ink);font-family:var(--fb);min-height:100vh;padding:32px 20px 80px;line-height:1.5}
+  .wrap{max-width:900px;margin:0 auto}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--gold);border:1px solid var(--line);padding:6px 12px;
+    border-radius:999px;margin-bottom:16px}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--pin)}
+  h1{font-family:var(--fd);font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.05;
+    letter-spacing:-.02em;margin-bottom:10px}
+  h1 em{color:var(--red-soft);font-style:italic}
+  .sub{color:var(--muted);font-size:15px;max-width:580px}
+  .offline-tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--gold);
+    border:1px dashed var(--line);padding:4px 10px;border-radius:6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;margin-top:20px}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:8px}
+  .hint{font-weight:400;text-transform:none;letter-spacing:0;color:#8a827b}
+  textarea,input,select{width:100%;background:var(--panel-2);color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:13px 14px;font-family:var(--fb);
+    font-size:15px;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--red)}
+  textarea{min-height:84px}
+  #keywords{min-height:120px}
+  .row{margin-bottom:18px}
+  .opts{display:flex;gap:14px;flex-wrap:wrap}
+  .opt-group{flex:1;min-width:160px}
+  .btn{width:100%;margin-top:20px;background:var(--pin);color:#fff;border:none;padding:15px;
+    border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s}
+  .btn:hover{background:#c60020}
+  .btn:active{transform:scale(.99)}
+  .err{background:#2a1416;border:1px solid var(--red);color:var(--red-soft);padding:14px;
+    border-radius:10px;margin-top:16px;font-size:14px;display:none}
+  .err.show{display:block}
+  .results{margin-top:26px;display:none}
+  .results.show{display:block}
+  .board-banner{background:linear-gradient(100deg,#2a1416,#1c1917);border:1px solid var(--red);
+    border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;display:flex;
+    justify-content:space-between;align-items:center;gap:16px}
+  .board-banner .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .board-banner .name{font-family:var(--fd);font-size:22px;font-weight:700;margin-top:4px}
+  .pin-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;margin-bottom:16px;position:relative}
+  .pin-card .tag{position:absolute;top:-10px;left:16px;background:var(--gold);color:#1a1512;
+    font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .field{margin-bottom:14px}
+  .field .flabel{display:flex;justify-content:space-between;align-items:center;font-size:12px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field .val{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;font-size:15px;line-height:1.55}
+  .field .title-val{font-weight:600}
+  .hashtags{color:var(--red-soft);font-size:14px}
+  .copy-btn{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:12px;
+    padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .15s}
+  .copy-btn:hover{border-color:var(--red);color:var(--ink)}
+  .copy-btn.copied{border-color:var(--gold);color:var(--gold)}
+  footer{text-align:center;color:#6b635c;font-size:12px;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge"><span class="dot"></span> Affiliate Pin Studio</div>
+  <h1>Turn any product line into <em>ready-to-post</em> Pinterest content.</h1>
+  <p class="sub">Paste your product, list your keywords, and get pin titles, descriptions, hashtags, and a board name — instantly.</p>
+  <div class="offline-tag">⚡ 100% offline · no API · works anywhere</div>
+
+  <div class="card">
+    <div class="row">
+      <label>Product line <span class="hint">— paste the product title or description</span></label>
+      <textarea id="product" placeholder="e.g. Embroidery Messenger Bags Women Leather Handbags Bags for Women Sac a Main Ladies hair ball Hand Bag"></textarea>
+    </div>
+    <div class="row">
+      <label>Your line to add <span class="hint">— optional: brand / CTA to include</span></label>
+      <input id="userline" type="text" placeholder="e.g. Shop the link in bio | Free shipping">
+    </div>
+    <div class="row">
+      <label>Keywords to target <span class="hint">— one per line</span></label>
+      <textarea id="keywords" placeholder="leather handbags&#10;crossbody bags&#10;gifts for her&#10;boho fashion"></textarea>
+    </div>
+    <div class="opts">
+      <div class="opt-group">
+        <label>Number of pins</label>
+        <select id="count">
+          <option value="3">3 variations</option>
+          <option value="5" selected>5 variations</option>
+          <option value="8">8 variations</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="generate">Generate Pinterest Content</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="board-banner">
+      <div>
+        <div class="lbl">Suggested Board</div>
+        <div class="name" id="boardName">—</div>
+        <div id="boardDesc" style="color:var(--muted);font-size:13px;margin-top:6px;"></div>
+      </div>
+      <button class="copy-btn" id="boardCopy">Copy</button>
+    </div>
+    <div id="pins"></div>
+    <button class="btn" id="regen" style="background:var(--panel-2);border:1px solid var(--line)">🔄 Shuffle new variations</button>
+  </div>
+
+  <footer>Offline template generator · review before posting</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- word banks ----
+const TITLE_TPL = [
+  "{PRODUCT} You'll Love — {KW}",
+  "{KW}: The Perfect {PRODUCT}",
+  "Trending {PRODUCT} for {KW} Lovers",
+  "Must-Have {PRODUCT} | {KW}",
+  "{PRODUCT} — Best {KW} Pick",
+  "Obsessed with This {PRODUCT} ({KW})",
+  "Stylish {PRODUCT} | Perfect for {KW}",
+  "The {KW} {PRODUCT} Everyone Wants",
+  "{PRODUCT}: A {KW} Essential",
+  "Chic {PRODUCT} for {KW}",
+  "Gift-Worthy {PRODUCT} — {KW}",
+  "Shop the {KW} {PRODUCT} Trend"
+];
+
+const DESC_TPL = [
+  "Looking for the perfect {PRODUCT}? This {KW} pick blends style and function beautifully. {LINE} Tap to shop and make it yours today!",
+  "Meet your new favorite {PRODUCT}. Ideal for {KW}, it's the detail your look was missing. {LINE} Save this pin and grab yours before it's gone.",
+  "This {PRODUCT} is a {KW} dream come true. Elegant, practical, and endlessly giftable. {LINE} Click through to see more and shop the look.",
+  "Upgrade your everyday with this stunning {PRODUCT}. A go-to for {KW} — trendy yet timeless. {LINE} Don't miss out, shop now!",
+  "Fall in love with this {PRODUCT}, made for {KW}. Whether for you or a gift, it never disappoints. {LINE} Pin it now, shop it later.",
+  "The {PRODUCT} that does it all. Perfect for {KW} and built to turn heads. {LINE} Explore the full range through the link.",
+  "Say hello to this must-have {PRODUCT}. A {KW} favorite that pairs with everything. {LINE} Save the pin & treat yourself today."
+];
+
+const HASHTAG_POOL = ["#pinterestfinds","#shopnow","#trending","#giftideas","#style","#musthave","#ootd","#affiliate","#fashionfinds","#giftsforher","#homedecor","#aesthetic","#dealoftheday","#onlineshopping","#instashop","#lovethis"];
+
+const BOARD_TPL = [
+  "{KW} Finds & Faves",
+  "Best {KW} Picks",
+  "{KW} Obsession",
+  "Shop {KW} Style",
+  "{KW} Gift Guide",
+  "Curated {KW} Edit"
+];
+const BOARD_DESC_TPL = [
+  "A curated collection of the best {KW} and {PRODUCT} finds. Pin your favorites and shop the looks you love.",
+  "Handpicked {PRODUCT} ideas and {KW} inspiration for every occasion. New finds added often!",
+  "Your go-to board for {KW} — stylish {PRODUCT} picks, gift ideas, and shopping inspo."
+];
+
+// ---- emoji matcher: keyword -> emojis ----
+// checks product+keyword text against these; first matches win
+const EMOJI_MAP = [
+  [["bag","handbag","purse","tote","clutch","backpack","messenger","satchel"], ["👜","👛","✨"]],
+  [["shoe","heel","sneaker","boot","sandal","footwear"], ["👠","👟","✨"]],
+  [["dress","gown","skirt","fashion","outfit","clothing","apparel","wear","top","blouse"], ["👗","✨","💃"]],
+  [["jewelry","jewellery","necklace","ring","earring","bracelet","pendant"], ["💎","✨","💍"]],
+  [["watch","clock","timepiece"], ["⌚","✨"]],
+  [["makeup","cosmetic","lipstick","beauty","skincare","serum"], ["💄","✨","💅"]],
+  [["hair","wig","curl","braid"], ["💇","✨"]],
+  [["home","decor","cushion","pillow","rug","lamp","vase","furniture"], ["🏡","✨","🛋️"]],
+  [["kitchen","mug","cup","plate","cook","utensil"], ["🍽️","✨"]],
+  [["candle","aroma","scent","fragrance","perfume"], ["🕯️","✨"]],
+  [["plant","garden","flower","succulent","pot"], ["🌿","🌸"]],
+  [["baby","kid","child","toddler","nursery"], ["👶","🧸","✨"]],
+  [["pet","dog","cat","puppy","kitten"], ["🐾","❤️"]],
+  [["tech","gadget","phone","case","earbud","headphone","electronic"], ["📱","✨"]],
+  [["fitness","gym","yoga","workout","sport"], ["💪","🔥"]],
+  [["book","journal","notebook","stationery","pen"], ["📖","✨"]],
+  [["food","snack","chocolate","coffee","tea","recipe"], ["☕","😋"]],
+  [["art","paint","craft","diy","handmade"], ["🎨","✨"]],
+  [["wedding","bride","bridal"], ["💐","💍","✨"]],
+  [["gift","present"], ["🎁","✨"]],
+  [["leather"], ["👜","✨"]],
+  [["embroidery","stitch","knit","sew"], ["🧵","✨"]],
+  [["travel","luggage","suitcase","trip"], ["✈️","🧳"]]
+];
+const EMOJI_FALLBACK = ["✨","💖","🛍️"];
+
+function emojisFor(text, n){
+  text = (text||"").toLowerCase();
+  for(const [words,emojis] of EMOJI_MAP){
+    if(words.some(w=>text.includes(w))) return emojis.slice(0,n);
+  }
+  return EMOJI_FALLBACK.slice(0,n);
+}
+
+function titleCase(s){return s.replace(/\w\S*/g,t=>t.charAt(0).toUpperCase()+t.slice(1).toLowerCase());}
+
+// pull a short clean product name from messy line
+function cleanProduct(raw){
+  let words = raw.replace(/[^a-zA-Z0-9\u00C0-\u017F\s]/g," ").split(/\s+/).filter(Boolean);
+  // take first 3-4 meaningful words
+  let picked = words.slice(0,4).join(" ");
+  return titleCase(picked || "Product");
+}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function cap(s,n){return s.length>n?s.slice(0,n-1).trim()+"…":s;}
+
+let LAST = null;
+
+function build(){
+  const raw = $('product').value.trim();
+  const userline = $('userline').value.trim();
+  const kws = $('keywords').value.split('\n').map(k=>k.trim()).filter(Boolean);
+  const count = parseInt($('count').value,10);
+  const err = $('err');
+  err.classList.remove('show');
+
+  if(!raw){ err.textContent="Please paste a product line first."; err.classList.add('show'); return; }
+
+  const product = cleanProduct(raw);
+  const kwList = kws.length ? kws : [product.toLowerCase()];
+
+  // board
+  const bKw = titleCase(pick(kwList));
+  const board = {
+    name: cap(pick(BOARD_TPL).replace(/{KW}/g,bKw),50),
+    description: pick(BOARD_DESC_TPL).replace(/{KW}/g,pick(kwList)).replace(/{PRODUCT}/g,product.toLowerCase())
+  };
+
+  // pins
+  const titles = shuffle(TITLE_TPL);
+  const descs = shuffle(DESC_TPL);
+  const pins = [];
+  for(let i=0;i<count;i++){
+    const kw = pick(kwList);
+    const kwT = titleCase(kw);
+    let title = titles[i % titles.length].replace(/{PRODUCT}/g,product).replace(/{KW}/g,kwT);
+    title = cap(title,100);
+    let desc = descs[i % descs.length]
+      .replace(/{PRODUCT}/g,product.toLowerCase())
+      .replace(/{KW}/g,kw)
+      .replace(/{LINE}/g, userline ? userline+"." : "")
+      .replace(/\s+/g," ").replace(/\.\./g,".").trim();
+
+    // emojis: prioritise the KEYWORD, fall back to product if keyword has no match
+    let titleEmojis = emojisFor(kw, 2);
+    let descEmojis = emojisFor(kw, 3);
+    if(titleEmojis.join("") === EMOJI_FALLBACK.slice(0,2).join("")){
+      const pe = emojisFor(product, 2);
+      if(pe.join("") !== EMOJI_FALLBACK.slice(0,2).join("")) titleEmojis = pe;
+    }
+    if(descEmojis.join("") === EMOJI_FALLBACK.slice(0,3).join("")){
+      const pe = emojisFor(product, 3);
+      if(pe.join("") !== EMOJI_FALLBACK.slice(0,3).join("")) descEmojis = pe;
+    }
+    title = title + " " + titleEmojis.join("");
+    desc = desc + " " + descEmojis.join(" ");
+
+    // hashtags: mix keyword-based + pool
+    const kwTags = kwList.slice(0,2).map(k=>"#"+k.replace(/[^a-zA-Z0-9]/g,"").toLowerCase()).filter(t=>t.length>1);
+    const tags = [...new Set([...kwTags, ...shuffle(HASHTAG_POOL).slice(0,4)])].slice(0,6).join(" ");
+    pins.push({title,description:desc,hashtags:tags});
+  }
+
+  LAST={board,pins};
+  render(LAST);
+}
+
+function esc(s){return String(s==null?'':s).replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function render(data){
+  $('boardName').textContent=data.board.name;
+  $('boardDesc').textContent=data.board.description;
+  $('boardCopy').setAttribute('data-text',data.board.name+"\n\n"+data.board.description);
+
+  const el=$('pins'); el.innerHTML='';
+  data.pins.forEach((p,i)=>{
+    const all=p.title+"\n\n"+p.description+"\n\n"+p.hashtags;
+    const c=document.createElement('div');
+    c.className='pin-card';
+    c.innerHTML=
+      '<span class="tag">Pin '+(i+1)+'</span>'+
+      '<div class="field"><div class="flabel"><span>Title</span><button class="copy-btn" data-text="'+esc(p.title)+'">Copy</button></div><div class="val title-val">'+esc(p.title)+'</div></div>'+
+      '<div class="field"><div class="flabel"><span>Description</span><button class="copy-btn" data-text="'+esc(p.description)+'">Copy</button></div><div class="val">'+esc(p.description)+'</div></div>'+
+      '<div class="field"><div class="flabel"><span>Hashtags</span><button class="copy-btn" data-text="'+esc(p.hashtags)+'">Copy</button></div><div class="val hashtags">'+esc(p.hashtags)+'</div></div>'+
+      '<div class="field"><button class="copy-btn" data-text="'+esc(all)+'">Copy all (title + desc + tags)</button></div>';
+    el.appendChild(c);
+  });
+  $('results').classList.add('show');
+  bindCopy();
+}
+
+function bindCopy(){
+  document.querySelectorAll('.copy-btn[data-text]').forEach(b=>{
+    b.onclick=()=>{
+      navigator.clipboard.writeText(b.getAttribute('data-text'));
+      const t=b.textContent; b.textContent='Copied ✓'; b.classList.add('copied');
+      setTimeout(()=>{b.textContent=t;b.classList.remove('copied');},1400);
+    };
+  });
+}
+
+$('generate').addEventListener('click',build);
+$('regen').addEventListener('click',build);
+</script>
+</body>
+</html>
